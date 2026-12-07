@@ -1,0 +1,379 @@
+Adding Years HRV Engine — scenario suite
+Date: Mon Dec  7 12:20:52 AM UTC 2026
+Host: Linux b03f51fc61a6 6.6.159+ #1 SMP Thu Oct 22 03:07:54 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+=== Scenario 1: OpenCL platforms and devices ===
+$ hrv_engine --list
+Found 2 OpenCL platform(s)
+
+[platform 0] NVIDIA CUDA
+  Vendor     : NVIDIA Corporation
+  Version    : OpenCL 3.0 CUDA 13.0.84
+  Profile    : FULL_PROFILE
+  Extensions : 24
+    [device 0]
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[platform 1] Portable Computing Language
+  Vendor     : The pocl project
+  Version    : OpenCL 3.0 PoCL 5.0+debian  Linux, None+Asserts, RELOC, SPIR, LLVM 16.0.6, SLEEF, DISTRO, POCL_DEBUG
+  Profile    : FULL_PROFILE
+  Extensions : 2
+    [device 0]
+      Name                 : cpu-skylake-avx512-Intel(R) Xeon(R) CPU @ 2.00GHz
+      Type                 : CPU
+      Vendor               : GenuineIntel
+      Device version       : OpenCL 3.0 PoCL HSTR: cpu-x86_64-pc-linux-gnu-skylake-avx512
+      Driver version       : 5.0+debian
+      OpenCL C version     : OpenCL C 1.2 PoCL
+      Compute units        : 2 @ 2000 MHz
+      Global memory        : 10927 MB (max single alloc 4096 MB)
+      Local memory         : 512 KB
+      Constant buffer max  : 512 KB
+      Max work-group size  : 4096
+      Mem base addr align  : 1024 bits (128 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float16  half0  int16
+      Extensions           : 19 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+=== Scenario 2: all kernel variants x both launch modes, verified (90 nights) ===
+$ hrv_engine --variant all --mode both --verify --repeat 5 --verbose --csv logs/nights_20261207_002052.csv --trace logs/traces_20261207_002052.csv
+=====================================================================
+ Adding Years HRV Engine  —  OpenCL overnight HRV analysis
+=====================================================================
+
+[1] Platform: NVIDIA CUDA (OpenCL 3.0 CUDA 13.0.84)
+    Device:
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[2] Context: 1 device(s); reference count 1 -> retain -> 2 -> release -> 1
+    Command queue: in-order, CL_QUEUE_PROFILING_ENABLE
+
+[3] Program: /content/Module 12/bin/hrv.cl (15328 bytes) built from source in 518.3 ms
+    Build options: -cl-std=CL1.2 -D PNN_THRESHOLD_MS=50.000f -D ARTIFACT_TOLERANCE=0.2000f -D CLASSIFY_WG=64
+    Build log: (): Warning: Function clean_rr is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function day_stats_scalar is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function day_stats_vec4 is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function day_stats_vec16 is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function pack_half is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function day_stats_half4 is a kernel, so overriding noinline attribute. The function may be inlined when called.
+(): Warning: Function finalize_and_classify is a kernel, so overriding noinline attribute. The function may be inlined when called.
+
+[4] Kernels: 7 created with clCreateKernelsInProgram
+    clean_rr               args=6  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    day_stats_scalar       args=7  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    day_stats_vec4         args=7  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    day_stats_vec16        args=7  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    pack_half              args=3  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    day_stats_half4        args=7  maxWG=256   prefMultiple=32  reqdWG=(0,0,0)  local=1B private=0B
+    finalize_and_classify  args=7  maxWG=256   prefMultiple=32  reqdWG=(64,1,1)  local=1B private=0B
+
+[5] Data: 90 nights x 8192 beats; row stride 8448 elements (256 pad), sub-buffer alignment 512 B
+    Parent buffers: RR float 2.90 MB, half copy for half4
+    Generated synthetic nights on host in 72.2 ms; map 0.000 ms, unmap(upload) 0.255 ms
+
+[6] Sub-buffers: 270 created (90 nights x 3 parents)
+    Memory objects (clGetMemObjectInfo):
+    rr_raw             size=   3041280 B  offset=        0  buffer      refs=1  flags=READ_ONLY|ALLOC_HOST_PTR
+    rr_clean           size=   3041280 B  offset=        0  buffer      refs=1  flags=READ_WRITE
+    rr_half            size=   1520640 B  offset=        0  buffer      refs=1  flags=READ_WRITE
+    params(__constant) size=        24 B  offset=        0  buffer      refs=1  flags=READ_ONLY
+    metrics            size=      2880 B  offset=        0  buffer      refs=1  flags=WRITE_ONLY|ALLOC_HOST_PTR
+    rr_clean[night 0]  size=     33792 B  offset=        0  sub-buffer  refs=1  flags=READ_WRITE
+    rr_clean[night 1]  size=     33792 B  offset=    33792  sub-buffer  refs=1  flags=READ_WRITE
+
+[7] Running 4 variant(s) x 2 mode(s), 5 repeat(s) each
+    verify scalar subbuffer : max rel err RMSSD 9.55e-08 SDNN 1.76e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify scalar batched   : max rel err RMSSD 9.55e-08 SDNN 1.76e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify vec4   subbuffer : max rel err RMSSD 9.32e-08 SDNN 4.70e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify vec4   batched   : max rel err RMSSD 9.32e-08 SDNN 4.70e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify vec16  subbuffer : max rel err RMSSD 8.19e-08 SDNN 1.76e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify vec16  batched   : max rel err RMSSD 8.19e-08 SDNN 1.76e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify half4  subbuffer : max rel err RMSSD 3.29e-04 SDNN 1.60e-04 HR 7.06e-06 | pNN50 abs 0.610 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify half4  batched   : max rel err RMSSD 3.29e-04 SDNN 1.60e-04 HR 7.06e-06 | pNN50 abs 0.610 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+
+[8] Timings (ms, OpenCL event profiling, averaged over 5 repeat(s))
+    variant mode        wg launches    copy    clean    pack    stats  classify   kernels     wall    stats x
+    scalar  subbuffer  256      181   0.027    0.547   0.000    2.078     0.010     2.634    3.326      1.00x
+    scalar  batched    256        3   0.026    0.030   0.000    0.030     0.009     0.069    0.131      1.00x
+    vec4    subbuffer  256      181   0.025    0.562   0.000    1.131     0.009     1.702    2.334      1.84x
+    vec4    batched    256        3   0.025    0.030   0.000    0.022     0.009     0.061    0.119      1.32x
+    vec16   subbuffer  256      181   0.025    0.555   0.000    1.517     0.009     2.082    2.711      1.37x
+    vec16   batched    256        3   0.024    0.030   0.000    0.056     0.009     0.096    0.157      0.52x
+    half4   subbuffer  256      182   0.029    0.543   0.026    0.963     0.010     1.541    2.213      2.16x
+    half4   batched    256        4   0.031    0.029   0.026    0.014     0.009     0.079    0.150      2.06x
+    CPU reference (single thread, double precision): 32.250 ms
+
+[9] Nightly report (scalar / subbuffer) — nights 77..90
+    night     HR   RMSSD lnRMSSD    SDNN  pNN50 fixed      z    dHR  status       RMSSD
+       77   56.2    45.1   3.809    53.8  28.4%    26  -2.42   -0.2  STRAINED     ###############
+       78   54.6    49.0   3.891    58.1  32.8%    38   0.24   -1.7  normal       ################
+       79   56.2    51.8   3.947    60.4  34.9%    36   1.79   +0.1  normal       #################
+       80   55.8    54.7   4.002    55.7  38.2%    24   2.53   -0.4  RECOVERED    ##################
+       81   61.8    37.5   3.623    47.0  19.0%    44  -4.76   +6.0  STRAINED     ############  <- simulated strain
+       82   58.5    39.7   3.680    56.7  21.3%    36  -1.61   +1.9  STRAINED     #############
+       83   56.5    50.3   3.918    56.2  35.1%    27   0.69   -0.6  RECOVERED    #################
+       84   57.6    51.1   3.935    59.7  35.0%    42   0.73   +0.5  normal       #################
+       85   60.2    30.3   3.413    47.5   9.3%    18  -3.31   +2.9  STRAINED     ##########  <- simulated strain
+       86   58.2    41.5   3.727    48.8  23.6%    48  -0.30   +0.1  normal       ##############
+       87   56.8    53.6   3.981    60.7  36.8%    17   1.16   -1.6  RECOVERED    ##################
+       88   56.2    52.1   3.954    62.1  36.0%    18   1.06   -2.3  RECOVERED    #################
+       89   59.3    34.7   3.547    51.6  15.7%    42  -1.32   +1.6  STRAINED     ############  <- simulated strain
+       90   58.8    43.1   3.763    56.8  26.2%    32  -0.09   +0.9  normal       ##############
+
+[10] Summary
+    Nights: 90  | recovered 26  normal 41  strained 20  calibrating 3
+    Simulated strain nights flagged STRAINED: 8 / 8
+    Ectopic-beat artifacts corrected: 2808 (31.20 per night)
+    Mean RMSSD: 44.1 ms after correction vs 59.1 ms on raw data
+    Wrote per-night metrics -> logs/nights_20261207_002052.csv
+    Wrote 64-beat traces for 90 nights (clEnqueueReadBufferRect) -> logs/traces_20261207_002052.csv
+
+Verification: ALL PASS
+
+=== Scenario 3: one year of nights, batched launches ===
+$ hrv_engine --days 365 --variant vec4,vec16,half4 --mode batched --verify --repeat 3 --show 0
+=====================================================================
+ Adding Years HRV Engine  —  OpenCL overnight HRV analysis
+=====================================================================
+
+[1] Platform: NVIDIA CUDA (OpenCL 3.0 CUDA 13.0.84)
+    Device:
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[2] Context: 1 device(s); reference count 1 -> retain -> 2 -> release -> 1
+    Command queue: in-order, CL_QUEUE_PROFILING_ENABLE
+
+[3] Program: /content/Module 12/bin/hrv.cl (15328 bytes) built from source in 4.7 ms
+    Build options: -cl-std=CL1.2 -D PNN_THRESHOLD_MS=50.000f -D ARTIFACT_TOLERANCE=0.2000f -D CLASSIFY_WG=64
+
+[4] Kernels: 7 created with clCreateKernelsInProgram
+
+[5] Data: 365 nights x 8192 beats; row stride 8448 elements (256 pad), sub-buffer alignment 512 B
+    Parent buffers: RR float 11.76 MB, half copy for half4
+    Generated synthetic nights on host in 295.1 ms; map 0.000 ms, unmap(upload) 1.062 ms
+
+[6] Sub-buffers: not needed for --mode batched
+
+[7] Running 3 variant(s) x 1 mode(s), 3 repeat(s) each
+    verify vec4   batched   : max rel err RMSSD 1.48e-07 SDNN 4.70e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify vec16  batched   : max rel err RMSSD 1.48e-07 SDNN 5.48e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+    verify half4  batched   : max rel err RMSSD 3.29e-04 SDNN 1.60e-04 HR 9.03e-06 | pNN50 abs 0.684 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+
+[8] Timings (ms, OpenCL event profiling, averaged over 3 repeat(s))
+    variant mode        wg launches    copy    clean    pack    stats  classify   kernels     wall    stats x
+    vec4    batched    256        3   0.105    0.089   0.000    0.059     0.009     0.157    0.390          -
+    vec16   batched    256        3   0.101    0.089   0.000    0.161     0.008     0.259    0.394          -
+    half4   batched    256        4   0.099    0.089   0.091    0.045     0.008     0.232    0.367          -
+    CPU reference (single thread, double precision): 131.062 ms
+
+[10] Summary
+    Nights: 365  | recovered 109  normal 186  strained 67  calibrating 3
+    Simulated strain nights flagged STRAINED: 29 / 30
+    Ectopic-beat artifacts corrected: 13567 (37.17 per night)
+    Mean RMSSD: 64.9 ms after correction vs 77.6 ms on raw data
+
+Verification: ALL PASS
+
+=== Scenario 4: stricter thresholds and a 14-night baseline, same data ===
+$ hrv_engine --window 14 --z-strain -1.5 --hr-strain 4 --verify --show 7
+=====================================================================
+ Adding Years HRV Engine  —  OpenCL overnight HRV analysis
+=====================================================================
+
+[1] Platform: NVIDIA CUDA (OpenCL 3.0 CUDA 13.0.84)
+    Device:
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[2] Context: 1 device(s); reference count 1 -> retain -> 2 -> release -> 1
+    Command queue: in-order, CL_QUEUE_PROFILING_ENABLE
+
+[3] Program: /content/Module 12/bin/hrv.cl (15328 bytes) built from source in 4.6 ms
+    Build options: -cl-std=CL1.2 -D PNN_THRESHOLD_MS=50.000f -D ARTIFACT_TOLERANCE=0.2000f -D CLASSIFY_WG=64
+
+[4] Kernels: 7 created with clCreateKernelsInProgram
+
+[5] Data: 90 nights x 8192 beats; row stride 8448 elements (256 pad), sub-buffer alignment 512 B
+    Parent buffers: RR float 2.90 MB
+    Generated synthetic nights on host in 74.4 ms; map 0.000 ms, unmap(upload) 0.254 ms
+
+[6] Sub-buffers: 180 created (90 nights x 2 parents)
+
+[7] Running 1 variant(s) x 1 mode(s), 1 repeat(s) each
+    verify vec4   subbuffer : max rel err RMSSD 9.32e-08 SDNN 4.70e-07 HR 1.31e-07 | pNN50 abs 0.000 | artifact mismatches 0 | status mismatches 0 (+0 at threshold) -> PASS
+
+[8] Timings (ms, OpenCL event profiling, averaged over 1 repeat(s))
+    variant mode        wg launches    copy    clean    pack    stats  classify   kernels     wall    stats x
+    vec4    subbuffer  256      181   0.035    0.483   0.000    0.949     0.009     1.441    2.754          -
+    CPU reference (single thread, double precision): 31.590 ms
+
+[9] Nightly report (vec4 / subbuffer) — nights 84..90
+    night     HR   RMSSD lnRMSSD    SDNN  pNN50 fixed      z    dHR  status       RMSSD
+       84   57.6    51.1   3.935    59.7  35.0%    42   0.69   +0.8  normal       #################
+       85   60.2    30.3   3.413    47.5   9.3%    18  -4.52   +3.4  STRAINED     ##########  <- simulated strain
+       86   58.2    41.5   3.727    48.8  23.6%    48  -0.69   +1.1  normal       ##############
+       87   56.8    53.6   3.981    60.7  36.8%    17   1.02   -0.5  RECOVERED    ##################
+       88   56.2    52.1   3.954    62.1  36.0%    18   0.81   -1.0  RECOVERED    #################
+       89   59.3    34.7   3.547    51.6  15.7%    42  -1.77   +2.2  STRAINED     ############  <- simulated strain
+       90   58.8    43.1   3.763    56.8  26.2%    32  -0.24   +1.3  normal       ##############
+
+[10] Summary
+    Nights: 90  | recovered 28  normal 45  strained 14  calibrating 3
+    Simulated strain nights flagged STRAINED: 8 / 8
+    Ectopic-beat artifacts corrected: 2808 (31.20 per night)
+    Mean RMSSD: 44.1 ms after correction vs 59.1 ms on raw data
+
+Verification: ALL PASS
+
+=== Scenario 5a: program binary cache, first run compiles and saves the binary ===
+$ hrv_engine --days 30 --cache --show 0
+=====================================================================
+ Adding Years HRV Engine  —  OpenCL overnight HRV analysis
+=====================================================================
+
+[1] Platform: NVIDIA CUDA (OpenCL 3.0 CUDA 13.0.84)
+    Device:
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[2] Context: 1 device(s); reference count 1 -> retain -> 2 -> release -> 1
+    Command queue: in-order, CL_QUEUE_PROFILING_ENABLE
+
+[3] Program: /content/Module 12/bin/hrv.cl (15328 bytes) built from source in 4.7 ms
+    Build options: -cl-std=CL1.2 -D PNN_THRESHOLD_MS=50.000f -D ARTIFACT_TOLERANCE=0.2000f -D CLASSIFY_WG=64
+
+[4] Kernels: 7 created with clCreateKernelsInProgram
+
+[5] Data: 30 nights x 8192 beats; row stride 8448 elements (256 pad), sub-buffer alignment 512 B
+    Parent buffers: RR float 0.97 MB
+    Generated synthetic nights on host in 23.9 ms; map 0.000 ms, unmap(upload) 0.088 ms
+
+[6] Sub-buffers: 60 created (30 nights x 2 parents)
+
+[7] Running 1 variant(s) x 1 mode(s), 1 repeat(s) each
+
+[8] Timings (ms, OpenCL event profiling, averaged over 1 repeat(s))
+    variant mode        wg launches    copy    clean    pack    stats  classify   kernels     wall    stats x
+    vec4    subbuffer  256       61   0.020    0.146   0.000    0.259     0.008     0.413    0.827          -
+    CPU reference (single thread, double precision): 10.998 ms
+
+[10] Summary
+    Nights: 30  | recovered 8  normal 14  strained 5  calibrating 3
+    Simulated strain nights flagged STRAINED: 2 / 2
+    Ectopic-beat artifacts corrected: 960 (32.00 per night)
+    Mean RMSSD: 41.4 ms after correction vs 57.3 ms on raw data
+
+=== Scenario 5b: program binary cache, second run loads it (clCreateProgramWithBinary) ===
+$ hrv_engine --days 30 --cache --show 0
+=====================================================================
+ Adding Years HRV Engine  —  OpenCL overnight HRV analysis
+=====================================================================
+
+[1] Platform: NVIDIA CUDA (OpenCL 3.0 CUDA 13.0.84)
+    Device:
+      Name                 : Tesla T4
+      Type                 : GPU
+      Vendor               : NVIDIA Corporation
+      Device version       : OpenCL 3.0 CUDA
+      Driver version       : 580.82.07
+      OpenCL C version     : OpenCL C 1.2 
+      Compute units        : 40 @ 1590 MHz
+      Global memory        : 14912 MB (max single alloc 3728 MB)
+      Local memory         : 48 KB
+      Constant buffer max  : 64 KB
+      Max work-group size  : 1024
+      Mem base addr align  : 4096 bits (512 bytes) <- sub-buffer origin alignment
+      Preferred vec width  : float1  half0  int1
+      Extensions           : 24 (cl_khr_fp16 no, cl_khr_fp64 yes)
+
+[2] Context: 1 device(s); reference count 1 -> retain -> 2 -> release -> 1
+    Command queue: in-order, CL_QUEUE_PROFILING_ENABLE
+
+[3] Program: /content/Module 12/bin/hrv.cl (15328 bytes) loaded from cached binary in 2.9 ms
+    Build options: -cl-std=CL1.2 -D PNN_THRESHOLD_MS=50.000f -D ARTIFACT_TOLERANCE=0.2000f -D CLASSIFY_WG=64
+
+[4] Kernels: 7 created with clCreateKernelsInProgram
+
+[5] Data: 30 nights x 8192 beats; row stride 8448 elements (256 pad), sub-buffer alignment 512 B
+    Parent buffers: RR float 0.97 MB
+    Generated synthetic nights on host in 24.0 ms; map 0.000 ms, unmap(upload) 0.088 ms
+
+[6] Sub-buffers: 60 created (30 nights x 2 parents)
+
+[7] Running 1 variant(s) x 1 mode(s), 1 repeat(s) each
+
+[8] Timings (ms, OpenCL event profiling, averaged over 1 repeat(s))
+    variant mode        wg launches    copy    clean    pack    stats  classify   kernels     wall    stats x
+    vec4    subbuffer  256       61   0.019    0.145   0.000    0.246     0.007     0.399    0.874          -
+    CPU reference (single thread, double precision): 10.727 ms
+
+[10] Summary
+    Nights: 30  | recovered 8  normal 14  strained 5  calibrating 3
+    Simulated strain nights flagged STRAINED: 2 / 2
+    Ectopic-beat artifacts corrected: 960 (32.00 per night)
+    Mean RMSSD: 41.4 ms after correction vs 57.3 ms on raw data
+
+All scenarios succeeded.
